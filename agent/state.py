@@ -4,9 +4,18 @@ from pydantic import BaseModel, Field
 
 IntentLiteral = Literal["search", "summarize", "sentiment", "none"]
 
-
 class AgentState(BaseModel):
-    user_query: str
-    detected_intents: List[IntentLiteral] = Field(default_factory=list)
-    intermediate_result: str = ""
-    final_answer: str = ""
+    userQuery: str
+    detectedIntents: List[IntentLiteral] = Field(default_factory=list)
+    intermediateResult: str = ""
+    finalAnswer: str = ""
+
+
+
+
+
+
+
+
+
+    

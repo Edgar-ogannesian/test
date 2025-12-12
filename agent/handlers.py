@@ -1,28 +1,28 @@
 from __future__ import annotations
-from typing import Dict, Any
-
-from .state import AgentState
-from .llm import callLlmText
+from typing import Dict, Any, Optional
 from langchain_community.tools.tavily_search import TavilySearchResults
+from .config import config
+from .llm import callLlmText
+from .state import AgentState
 
-try:
-    tavily = TavilySearchResults()
-except Exception:
-    tavily = None
+tavily: Optional[TavilySearchResults] = None
 
+if config.TAVILY_API_KEY:
+    try:
+        tavily = TavilySearchResults(api_key=config.TAVILY_API_KEY)
+    except Exception:
+        tavily = None
 
 def consumeIntent(agentState: AgentState):
-    if agentState.detected_intents:
-        agentState.detected_intents = agentState.detected_intents[1:]
-
+    if agentState.detectedIntents:
+        agentState.detectedIntents = agentState.detectedIntents[1:]
 
 def searchHandler(state: Dict[str, Any]) -> Dict[str, Any]:
-    """Выполняет поиск в интернете"""
     if isinstance(state, AgentState):
         agent = state
     else:
         agent = AgentState(**state)
-    query = agent.user_query
+    query = agent.userQuery
 
     try:
         if tavily:
@@ -33,18 +33,17 @@ def searchHandler(state: Dict[str, Any]) -> Dict[str, Any]:
     except Exception as e:
         text = f"[Search error] {e}"
 
-    agent.intermediate_result = text
+    agent.intermediateResult = text
     consumeIntent(agent)
     return agent.model_dump()
 
 
 def summarizeHandler(state: Dict[str, Any]) -> Dict[str, Any]:
-    """Сокращает или обобщает текст"""
     if isinstance(state, AgentState):
         agent = state
     else:
         agent = AgentState(**state)
-    text = agent.intermediate_result or agent.user_query
+    text = agent.intermediateResult or agent.userQuery
 
     prompt = "Кратко перескажи текст"
     try:
@@ -52,18 +51,16 @@ def summarizeHandler(state: Dict[str, Any]) -> Dict[str, Any]:
     except Exception as e:
         summary = f"[Summarize error] {e}"
 
-    agent.intermediate_result = summary
+    agent.intermediateResult = summary
     consumeIntent(agent)
     return agent.model_dump()
 
-
 def sentimentHandler(state: Dict[str, Any]) -> Dict[str, Any]:
-    """Анализирует эмоциональную окраску текста"""
     if isinstance(state, AgentState):
         agent = state
     else:
         agent = AgentState(**state)
-    text = agent.intermediate_result or agent.user_query
+    text = agent.intermediateResult or agent.userQuery
 
     prompt = "Определи тональность текста и коротко объясни"
     try:
@@ -71,13 +68,11 @@ def sentimentHandler(state: Dict[str, Any]) -> Dict[str, Any]:
     except Exception as e:
         sentiment = f"[Sentiment error] {e}"
 
-    agent.intermediate_result = sentiment
+    agent.intermediateResult = sentiment
     consumeIntent(agent)
     return agent.model_dump()
 
-
 def fallbackHandler(state: Dict[str, Any]) -> Dict[str, Any]:
-    """Обрабатывает запросы без явных интентов"""
     if isinstance(state, AgentState):
         agent = state
     else:
@@ -85,21 +80,30 @@ def fallbackHandler(state: Dict[str, Any]) -> Dict[str, Any]:
 
     prompt = "Ответь на запрос"
     try:
-        answer = callLlmText(prompt, agent.user_query)
+        answer = callLlmText(prompt, agent.userQuery)
     except Exception as e:
         answer = f"[Fallback error] {e}"
 
-    agent.intermediate_result = answer
+    agent.intermediateResult = answer
     consumeIntent(agent)
     return agent.model_dump()
 
-
 def finalizeHandler(state: Dict[str, Any]) -> Dict[str, Any]:
-    """Формирует итоговый ответ"""
     if isinstance(state, AgentState):
         agent = state
     else:
         agent = AgentState(**state)
 
-    agent.final_answer = agent.intermediate_result or agent.user_query
+    agent.finalAnswer = agent.intermediateResult or agent.userQuery
     return agent.model_dump()
+
+
+
+
+
+
+
+
+
+
+

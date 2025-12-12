@@ -6,24 +6,21 @@ from agent.state import AgentState
 @pytest.fixture
 def sample_state():
     return AgentState(
-        user_query="Тестовый запрос",
-        detected_intents=[],
-        intermediate_result="",
-        final_answer="",
+        userQuery="Тестовый запрос",
+        detectedIntents=[],
+        intermediateResult="",
+        finalAnswer="",
     )
-
 
 @pytest.fixture
 def mock_llm_json():
     with patch("agent.intents.callLlmJson") as mock:
         yield mock
 
-
 @pytest.fixture
 def mock_llm_text():
     with patch("agent.handlers.callLlmText") as mock:
         yield mock
-
 
 @pytest.fixture
 def mock_tavily():
@@ -33,3 +30,7 @@ def mock_tavily():
             {"content": "Результат поиска 2"},
         ]
         yield mock
+
+
+
+

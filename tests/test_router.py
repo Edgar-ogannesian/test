@@ -15,20 +15,21 @@ class TestRouting:
         ]
         for intents, expected in testCases:
             state = {
-                "user_query": "Запрос",
-                "detected_intents": intents,
-                "intermediate_result": "",
-                "final_answer": "",
+                "userQuery": "Запрос",
+                "detectedIntents": intents,
+                "intermediateResult": "",
+                "finalAnswer": "",
             }
             assert routing(state) == expected
 
     def test_routing_unknown_intent(self):
         state = {
-            "user_query": "Запрос",
-            "detected_intents": ["unknown"],
-            "intermediate_result": "",
-            "final_answer": "",
+            "userQuery": "Запрос",
+            "detectedIntents": ["unknown"],
+            "intermediateResult": "",
+            "finalAnswer": "",
         }
         assert routing(state) == "fallback_handler"
+
 
 

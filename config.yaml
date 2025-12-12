@@ -1,0 +1,9 @@
+openai:
+  apiKey: ""
+  model: "gpt-4o-mini"
+  temperatureJson: 0
+  temperatureText: 0.2
+
+tavily:
+  apiKey: null
+

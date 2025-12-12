@@ -1,10 +1,6 @@
 from __future__ import annotations
-from langgraph.graph import StateGraph, END
-
 from typing import Dict, List
-
-from .state import AgentState, IntentLiteral
-from .intents import detectIntents
+from langgraph.graph import StateGraph, END
 from .handlers import (
     searchHandler,
     summarizeHandler,
@@ -12,6 +8,8 @@ from .handlers import (
     fallbackHandler,
     finalizeHandler,
 )
+from .intents import detectIntents
+from .state import AgentState, IntentLiteral
 
 INTENT_TO_NODE: Dict[IntentLiteral, tuple[str, callable]] = {
     "search": ("search_tool_handler", searchHandler),
@@ -20,20 +18,16 @@ INTENT_TO_NODE: Dict[IntentLiteral, tuple[str, callable]] = {
     "none": ("fallback_handler", fallbackHandler),
 }
 
-
 def intentRecognitionNode(state: Dict) -> Dict:
-    """Определяет интенты из запроса"""
     if isinstance(state, AgentState):
         agent = state
     else:
         agent = AgentState(**state)
-    if not agent.detected_intents:
-        agent.detected_intents = detectIntents(agent.user_query)
+    if not agent.detectedIntents:
+        agent.detectedIntents = detectIntents(agent.userQuery)
     return agent.model_dump()
 
-
 def buildGraph(intents: List[IntentLiteral] | None = None) -> StateGraph:
-    """Строит граф на основе интентов"""
     graph = StateGraph(AgentState)
 
     graph.add_node("intent_recognition_node", intentRecognitionNode)
@@ -41,7 +35,7 @@ def buildGraph(intents: List[IntentLiteral] | None = None) -> StateGraph:
 
     if intents is None:
         from .router import routing
-        
+
         graph.add_node("search_tool_handler", searchHandler)
         graph.add_node("summarize_handler", summarizeHandler)
         graph.add_node("sentiment_handler", sentimentHandler)
@@ -69,30 +63,44 @@ def buildGraph(intents: List[IntentLiteral] | None = None) -> StateGraph:
             )
     else:
         graph.set_entry_point("intent_recognition_node")
-        
-        node_sequence = ["intent_recognition_node"]
-        added_nodes = {"intent_recognition_node", "finalize_node"}
-        
+
+        nodeSequence = ["intent_recognition_node"]
+        addedNodes = {"intent_recognition_node", "finalize_node"}
+
         for intent in intents:
-            node_name, handler = INTENT_TO_NODE[intent]
-            if node_name not in added_nodes:
-                graph.add_node(node_name, handler)
-                added_nodes.add(node_name)
-            node_sequence.append(node_name)
-        
-        node_sequence.append("finalize_node")
-        
-        for i in range(len(node_sequence) - 1):
-            current_node = node_sequence[i]
-            next_node = node_sequence[i + 1]
-            graph.add_edge(current_node, next_node)
-        
+            nodeName, handler = INTENT_TO_NODE[intent]
+            if nodeName not in addedNodes:
+                graph.add_node(nodeName, handler)
+                addedNodes.add(nodeName)
+            nodeSequence.append(nodeName)
+
+        nodeSequence.append("finalize_node")
+
+        for i in range(len(nodeSequence) - 1):
+            currentNode = nodeSequence[i]
+            nextNode = nodeSequence[i + 1]
+            graph.add_edge(currentNode, nextNode)
+
         graph.add_edge("finalize_node", END)
 
     return graph.compile()
 
-
 def buildDynamicGraph(query: str):
-    """Определяет интенты и строит граф динамически"""
     intents = detectIntents(query)
     return buildGraph(intents), intents
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

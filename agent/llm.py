@@ -1,25 +1,23 @@
-import json
-import os
+from __future__ import annotations
 from openai import OpenAI
+from .config import config
+import json
 
 
 def getLlmClient() -> OpenAI:
-    apiKey = os.getenv("OPENAI_API_KEY")
-    if not apiKey:
-        raise RuntimeError("OPENAI_API_KEY не установлен")
-    return OpenAI(api_key=apiKey)
-
+    config.validate()
+    return OpenAI(api_key=config.OPENAI_API_KEY)
 
 def callLlmJson(systemPrompt: str, userPrompt: str):
     client = getLlmClient()
     response = client.chat.completions.create(
-        model="gpt-4o-mini",
+        model=config.OPENAI_MODEL,
         response_format={"type": "json_object"},
         messages=[
             {"role": "system", "content": systemPrompt},
             {"role": "user", "content": userPrompt},
         ],
-        temperature=0,
+        temperature=config.OPENAI_TEMPERATURE_JSON,
     )
 
     content = response.choices[0].message.content
@@ -27,11 +25,12 @@ def callLlmJson(systemPrompt: str, userPrompt: str):
         raise ValueError("Empty response from LLM")
     return json.loads(content)
 
-
-def callLlmText(systemPrompt: str, userPrompt: str, temperature: float = 0.2) -> str:
+def callLlmText(systemPrompt: str, userPrompt: str, temperature: float = None) -> str:
     client = getLlmClient()
+    if temperature is None:
+        temperature = config.OPENAI_TEMPERATURE_TEXT
     response = client.chat.completions.create(
-        model="gpt-4o-mini",
+        model=config.OPENAI_MODEL,
         messages=[
             {"role": "system", "content": systemPrompt},
             {"role": "user", "content": userPrompt},
@@ -40,3 +39,30 @@ def callLlmText(systemPrompt: str, userPrompt: str, temperature: float = 0.2) ->
     )
 
     return response.choices[0].message.content or ""
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    

@@ -1,12 +1,10 @@
 from __future__ import annotations
 from typing import Dict, Any
-
-from .state import AgentState
 from pydantic import ValidationError
+from .state import AgentState
 
 
 def routing(state: Dict[str, Any]) -> str:
-    """Маршрутизирует запрос к нужному обработчику"""
     try:
         if isinstance(state, AgentState):
             agent = state
@@ -15,10 +13,10 @@ def routing(state: Dict[str, Any]) -> str:
     except ValidationError:
         return "fallback_handler"
 
-    if not agent.detected_intents:
+    if not agent.detectedIntents:
         return "finalize_node"
 
-    intent = agent.detected_intents[0]
+    intent = agent.detectedIntents[0]
 
     match intent:
         case "search":
@@ -31,3 +29,24 @@ def routing(state: Dict[str, Any]) -> str:
             return "fallback_handler"
 
     return "fallback_handler"
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

@@ -5,7 +5,6 @@ from .llm import callLlmJson
 
 INTENT_PRIORITY: List[IntentLiteral] = ["search", "summarize", "sentiment", "none"]
 
-
 def orderIntents(intents: List[str]) -> List[IntentLiteral]:
     normalized = [
         intent.lower().strip()
@@ -19,9 +18,7 @@ def orderIntents(intents: List[str]) -> List[IntentLiteral]:
             ordered.append(intent)
     return ordered
 
-
 def detectIntents(query: str) -> List[IntentLiteral]:
-    """Определяет интенты из запроса пользователя"""
     systemPrompt = (
         "Ты — классификатор интентов возвращай json формата "
         "{\"intents\": [\"search\" ...]}"
@@ -35,3 +32,22 @@ def detectIntents(query: str) -> List[IntentLiteral]:
         return intents or ["none"]
     except Exception:
         return ["none"]
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

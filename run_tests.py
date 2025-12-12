@@ -7,8 +7,8 @@ from typing import Match
 
 
 def main() -> None:
-    projectRoot: Path = Path(__file__).parent.parent
-    testsDir: Path = projectRoot / "testML" / "tests"
+    projectRoot: Path = Path(__file__).parent
+    testsDir: Path = projectRoot / "tests"
     
     cmd: list[str] = [
         sys.executable,

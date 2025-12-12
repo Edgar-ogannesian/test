@@ -13,13 +13,13 @@ def main():
             continue
 
         app, intents = buildDynamicGraph(query)
-        
-        state = AgentState(user_query=query, detected_intents=intents).model_dump()
+
+        state = AgentState(userQuery=query, detectedIntents=intents).model_dump()
         finalState = app.invoke(state)
 
-        print("\nИнтенты", finalState["detected_intents"])
+        print("\nИнтенты", finalState["detectedIntents"])
         print("\nОтвет")
-        print(finalState["final_answer"])
+        print(finalState["finalAnswer"])
 
 
 if __name__ == "__main__":
